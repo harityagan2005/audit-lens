@@ -920,91 +920,6 @@ with tab_overview:
     st.markdown('</div>', unsafe_allow_html=True)
 
 
-# -----------------------------------------------------------------------------
-# TAB 2: TRANSACTIONS (LEDGER & EXPLORER)
-# -----------------------------------------------------------------------------
-with tab_txns:
-    st.markdown('<div class="fin-card">', unsafe_allow_html=True)
-    st.markdown('<div class="fin-card-title">Transaction Ledger & Multi-Filter Search</div>', unsafe_allow_html=True)
-    st.markdown('<div class="fin-card-desc">Query and filter over 555,719 scored records in real-time</div>', unsafe_allow_html=True)
-
-    f_col1, f_col2, f_col3, f_col4 = st.columns([2.5, 1.2, 1.2, 1.5])
-    with f_col1:
-        search_query = st.text_input("Search Ledger", value="", placeholder="Search by ID, cardholder, merchant...")
-    with f_col2:
-        verdict_filter = st.selectbox("Verdict", ["All", "Fraud", "Suspicious", "Normal"])
-    with f_col3:
-        categories = ["All"] + sorted(test_scores_df["category"].unique().tolist())
-        category_filter = st.selectbox("Category", categories)
-    with f_col4:
-        min_score = st.slider("Minimum Risk Score", 0, 100, 0, step=5)
-
-    # Filter evaluation
-    filtered = test_scores_df
-    if verdict_filter != "All":
-        filtered = filtered[filtered["verdict"] == verdict_filter]
-    if category_filter != "All":
-        filtered = filtered[filtered["category"] == category_filter]
-    if min_score > 0:
-        filtered = filtered[filtered["risk_score"] >= min_score]
-    if search_query.strip():
-        q = search_query.strip().lower()
-        mask = (
-            filtered["trans_num"].str.lower().str.contains(q, na=False)
-            | filtered["merchant"].str.lower().str.contains(q, na=False)
-            | filtered["first"].str.lower().str.contains(q, na=False)
-            | filtered["last"].str.lower().str.contains(q, na=False)
-        )
-        filtered = filtered[mask]
-
-    n_filtered = len(filtered)
-    st.markdown(
-        f"<div style='font-size:12px; color:#94A3B8; margin-bottom:12px;'>Matched <strong>{n_filtered:,}</strong> transactions matching active filters.</div>",
-        unsafe_allow_html=True,
-    )
-
-    page_size = 15
-    if n_filtered == 0:
-        st.warning("No transactions match the specified search parameters.")
-    else:
-        total_pages = max(1, (n_filtered + page_size - 1) // page_size)
-        curr_page = st.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1)
-        start_idx = (curr_page - 1) * page_size
-        end_idx = min(start_idx + page_size, n_filtered)
-        page_df = filtered.iloc[start_idx:end_idx].copy()
-
-        # Display table
-        disp_tbl = pd.DataFrame()
-        disp_tbl["Status"] = page_df["verdict"]
-        disp_tbl["Score"] = page_df["risk_score"].apply(lambda s: f"{s}/100")
-        disp_tbl["Transaction ID"] = page_df["trans_num"]
-        disp_tbl["Date / Time"] = page_df["trans_date_trans_time"]
-        disp_tbl["Cardholder"] = page_df["first"] + " " + page_df["last"]
-        disp_tbl["Merchant"] = page_df["merchant"]
-        disp_tbl["Category"] = page_df["category"]
-        disp_tbl["Amount (₹)"] = (page_df["amt_usd"] * usd_to_inr).apply(format_inr)
-        disp_tbl["Amount ($)"] = page_df["amt_usd"].apply(lambda a: f"${a:.2f}")
-
-        st.dataframe(disp_tbl, use_container_width=True, hide_index=True)
-    st.markdown('</div>', unsafe_allow_html=True)
-
-
-# -----------------------------------------------------------------------------
-# TAB 3: EXPLAINABILITY (AI DOSSIER & REASONS)
-# -----------------------------------------------------------------------------
-with tab_explain:
-    st.markdown('<div class="fin-card">', unsafe_allow_html=True)
-    st.markdown('<div class="fin-card-title">AI Transaction Explainability & Root-Cause Signal Attribution</div>', unsafe_allow_html=True)
-    st.markdown('<div class="fin-card-desc">Translates deep statistical anomalies and TreeSHAP attributions into plain English reasons</div>', unsafe_allow_html=True)
-
-    txn_list = top_txns_lookup.index.tolist()
-    sel_txn_id = st.selectbox(
-        "Select Transaction for Root-Cause Audit",
-        txn_list,
-        format_func=lambda x: f"{x} &bull; {top_txns_lookup.loc[x, 'first']} {top_txns_lookup.loc[x, 'last']} ({top_txns_lookup.loc[x, 'verdict']} - Score {top_txns_lookup.loc[x, 'risk_score']}/100)",
-    )
-
-    sel_row = top_txns_lookup.loc[sel_txn_id]
 def render_transaction_dossier(sel_row, show_close_button=False, key_prefix="dossier"):
     """Render the full AI root-cause explainability dossier for a single transaction."""
     cc_num = sel_row["cc_num"]
@@ -1095,7 +1010,6 @@ def render_transaction_dossier(sel_row, show_close_button=False, key_prefix="dos
         xaxis=dict(title="Relative Attribution Weight", showgrid=True, gridcolor="rgba(255,255,255,0.06)"),
         yaxis=dict(showgrid=False),
     )
-    st.plotly_chart(fig_contrib, use_container_width=True)
     st.plotly_chart(fig_contrib, use_container_width=True, key=f"plot_contrib_{key_prefix}")
 
     # Side-by-Side: Cardholder Baseline Comparison + HMM Behavioral Pathway
@@ -1152,7 +1066,6 @@ def render_transaction_dossier(sel_row, show_close_button=False, key_prefix="dos
     report_html = generate_html_report(sel_row, reasons, c_prof, usd_to_inr=usd_to_inr)
     st.download_button(
         label="Download Formal Audit Report (HTML)",
-        label=f"Download Formal Audit Report (HTML)",
         data=report_html,
         file_name=f"auditlens_dossier_{sel_row['trans_num']}.html",
         mime="text/html",
