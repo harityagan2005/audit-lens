@@ -1,0 +1,130 @@
+{
+  "random_seed": 42,
+  "selected_model": "xgboost",
+  "tuned_threshold": 0.95,
+  "test_metrics": {
+    "pr_auc": 0.9182589494554045,
+    "roc_auc": 0.9984906872125202,
+    "precision": 0.800593975392448,
+    "recall": 0.8797202797202798,
+    "f1": 0.8382940915148823,
+    "confusion_matrix": [
+      [
+        553104,
+        470
+      ],
+      [
+        258,
+        1887
+      ]
+    ],
+    "threshold": 0.95
+  },
+  "model_comparison": {
+    "cart": {
+      "val_pr_auc": 0.2746,
+      "test_pr_auc": 0.1989,
+      "test_roc_auc": 0.9658,
+      "test_f1": 0.3324
+    },
+    "xgboost_full": {
+      "val_pr_auc": 0.9371,
+      "test_pr_auc": 0.9183,
+      "test_roc_auc": 0.9985,
+      "test_f1": 0.8383
+    },
+    "ensemble": {
+      "val_pr_auc": 0.8597,
+      "test_pr_auc": 0.8248,
+      "test_roc_auc": 0.9954,
+      "test_f1": 0.7199
+    }
+  },
+  "ablation": {
+    "xgb_with_unsupervised": {
+      "pr_auc": 0.9182589494554045,
+      "roc_auc": 0.9984906872125202,
+      "precision": 0.800593975392448,
+      "recall": 0.8797202797202798,
+      "f1": 0.8382940915148823,
+      "confusion_matrix": [
+        [
+          553104,
+          470
+        ],
+        [
+          258,
+          1887
+        ]
+      ],
+      "threshold": 0.95
+    },
+    "xgb_without_unsupervised": {
+      "pr_auc": 0.8705184154782561,
+      "roc_auc": 0.9977528271615421,
+      "precision": 0.7548936170212766,
+      "recall": 0.8270396270396271,
+      "f1": 0.789321468298109,
+      "confusion_matrix": [
+        [
+          552998,
+          576
+        ],
+        [
+          371,
+          1774
+        ]
+      ],
+      "threshold": 0.95
+    },
+    "pr_auc_diff": 0.0477,
+    "statement": "Ablation result: XGBoost PR-AUC with unsupervised features is 0.9183 vs 0.8705 without them (delta: +0.0477). The unsupervised features contribute modest separation improvement."
+  },
+  "unsupervised_metrics": {
+    "kmeans_silhouette": 0.1972,
+    "em_log_likelihood_curve": [
+      -438079.57,
+      -366716.36,
+      -358067.48,
+      -355164.64,
+      -353449.09,
+      -351017.79,
+      -347860.1,
+      -345205.17,
+      -343575.91,
+      -342625.72,
+      -342024.57,
+      -341595.41,
+      -341247.06,
+      -340929.3,
+      -340610.79,
+      -340268.62,
+      -339876.21,
+      -339381.23,
+      -338672.27,
+      -337519.21,
+      -335480.91,
+      -333229.23,
+      -332919.13,
+      -332906.45,
+      -332893.6
+    ],
+    "pca_explained_variance_ratio": [
+      0.1731,
+      0.1196,
+      0.0958,
+      0.0806,
+      0.0778
+    ],
+    "hmm_num_states": 3,
+    "hmm_num_symbols": 12
+  },
+  "dataset_summary": {
+    "train_rows": 1037340,
+    "val_rows": 259335,
+    "test_rows": 555719,
+    "test_frauds": 2145,
+    "test_fraud_rate": 0.00386,
+    "synthetic_notice": "Dataset is synthetic (Sparkov simulation kartik2112/fraud-detection)."
+  }
+}
